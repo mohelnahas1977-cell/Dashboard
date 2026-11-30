@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive KPI & Performance Dashboard</title>
+  <!-- Chart.js v4.6.2 (Latest UMD Build via jsDelivr) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-header: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --grid-line: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-header: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.15);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      --grid-line: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      transition: background-color 0.25s, color 0.25s;
+      line-height: 1.5;
+    }
+
+    /* Header & Controls */
+    header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    select, button {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-footer {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .badge.up {
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge.down {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Charts Grid */
+    .charts-grid-main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .charts-grid-sub {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .chart-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chart-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .chart-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: -0.75rem;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Data Table */
+    .table-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .progress-bar {
+      width: 100%;
+      background-color: var(--border-color);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-grid-main, .charts-grid-sub {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Executive Performance & KPI Dashboard</h1>
+      <p>Operational Metrics, Regional Distribution & SLA Compliance</p>
+    </div>
+    <div class="controls">
+      <select id="regionFilter" aria-label="Filter by Region">
+        <option value="all">All Regions</option>
+        <option value="london">London & South East</option>
+        <option value="midlands">Midlands</option>
+        <option value="north">North & Scotland</option>
+      </select>
+      <select id="periodFilter" aria-label="Filter by Period">
+        <option value="fy26">FY 2026 (Jan - Dec)</option>
+        <option value="h1">H1 2026 (Jan - Jun)</option>
+        <option value="h2">H2 2026 (Jul - Dec)</option>
+      </select>
+      <button id="exportCsvBtn">Export CSV</button>
+      <button id="themeToggleBtn" class="primary">Dark Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Total Revenue</span><span>GBP</span></div>
+        <div class="kpi-value" id="kpiRevenue">£4.82M</div>
+        <div class="kpi-footer">
+          <span class="badge up" id="kpiRevenueDelta">+14.2%</span>
+          <span style="color: var(--text-secondary)">vs. target</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Active Accounts</span><span>Users</span></div>
+        <div class="kpi-value" id="kpiUsers">18,450</div>
+        <div class="kpi-footer">
+          <span class="badge up" id="kpiUsersDelta">+8.7%</span>
+          <span style="color: var(--text-secondary)">YoY growth</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header"><span>SLA Resolution Rate</span><span>%</span></div>
+        <div class="kpi-value" id="kpiSla">96.4%</div>
+        <div class="kpi-footer">
+          <span class="badge up" id="kpiSlaDelta">+1.8%</span>
+          <span style="color: var(--text-secondary)">above 94.0% threshold</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Churn Rate</span><span>%</span></div>
+        <div class="kpi-value" id="kpiChurn">1.9%</div>
+        <div class="kpi-footer">
+          <span class="badge down" id="kpiChurnDelta">-0.4%</span>
+          <span style="color: var(--text-secondary)">lower is better</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Charts Row -->
+    <section class="charts-grid-main">
+      <div class="chart-card">
+        <div>
+          <h2>Monthly Revenue vs. Target (£K)</h2>
+          <p class="chart-subtitle">Actual performance compared against quarterly forecast</p>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div>
+          <h2>Revenue Share by Segment</h2>
+          <p class="chart-subtitle">Distribution across core service lines</p>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="segmentChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Charts Row -->
+    <section class="charts-grid-sub">
+      <div class="chart-card">
+        <div>
+          <h2>Regional Performance Breakdown</h2>
+          <p class="chart-subtitle">Quarterly output by operating hub (£K)</p>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="regionalChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div>
+          <h2>Net Promoter Score (NPS) & CSAT Trend</h2>
+          <p class="chart-subtitle">Customer satisfaction index (0–100 scale)</p>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="csatChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Breakdown Table -->
+    <section class="table-card">
+      <div class="table-header">
+        <h2>Departmental KPI Scorecard</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Department / Unit</th>
+            <th>Lead</th>
+            <th>Actual (£K)</th>
+            <th>Target (£K)</th>
+            <th>Attainment</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="scorecardBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. DATASET (Replace with your own data/JSON)
+    // ==========================================
+    const dashboardData = {
+      all: {
+        kpis: { revenue: "£4.82M", revDelta: "+14.2%", users: "18,450", userDelta: "+8.7%", sla: "96.4%", slaDelta: "+1.8%", churn: "1.9%", churnDelta: "-0.4%" },
+        months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        actualRevenue: [340, 365, 390, 380, 410, 435, 420, 445, 460, 480, 495, 520],
+        targetRevenue: [330, 350, 370, 375, 395, 410, 415, 430, 445, 460, 475, 490],
+        segments: [44, 28, 18, 10],
+        regionalQtr: [420, 460, 490, 540],
+        csat: [84, 85, 86, 85, 88, 89, 90, 91, 90, 92, 93, 94],
+        scorecard: [
+          { unit: "Enterprise Cloud", lead: "S. Jenkins", actual: 1850, target: 1700, status: "Exceeding" },
+          { unit: "Managed Security", lead: "A. Patel", actual: 1240, target: 1200, status: "On Track" },
+          { unit: "IoT & Connectivity", lead: "M. O'Connor", actual: 980, target: 950, status: "On Track" },
+          { unit: "Digital Advisory", lead: "E. Chen", actual: 750, target: 820, status: "At Risk" }
+        ]
+      },
+      london: {
+        kpis: { revenue: "£2.45M", revDelta: "+16.5%", users: "9,200", userDelta: "+10.1%", sla: "97.1%", slaDelta: "+2.1%", churn: "1.5%", churnDelta: "-0.6%" },
+        months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        actualRevenue: [175, 185, 198, 192, 208, 220, 215, 228, 235, 245, 252, 265],
+        targetRevenue: [165, 175, 185, 188, 198, 205, 208, 215, 222, 230, 238, 245],
+        segments: [50, 25, 15, 10],
+        regionalQtr: [558, 620, 678, 762],
+        csat: [86, 87, 88, 88, 90, 91, 92, 92, 93, 94, 95, 95],
+        scorecard: [
+          { unit: "Enterprise Cloud", lead: "S. Jenkins", actual: 1020, target: 920, status: "Exceeding" },
+          { unit: "Managed Security", lead: "A. Patel", actual: 640, target: 610, status: "On Track" },
+          { unit: "IoT & Connectivity", lead: "M. O'Connor", actual: 460, target: 450, status: "On Track" },
+          { unit: "Digital Advisory", lead: "E. Chen", actual: 330, target: 350, status: "At Risk" }
+        ]
+      },
+      midlands: {
+        kpis: { revenue: "£1.32M", revDelta: "+11.4%", users: "5,150", userDelta: "+7.2%", sla: "95.8%", slaDelta: "+1.2%", churn: "2.1%", churnDelta: "-0.2%" },
+        months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        actualRevenue: [92, 98, 105, 102, 110, 118, 112, 120, 125, 130, 135, 142],
+        targetRevenue: [90, 95, 100, 102, 108, 112, 114, 118, 122, 126, 130, 135],
+        segments: [38, 32, 20, 10],
+        regionalQtr: [295, 330, 357, 407],
+        csat: [82, 83, 84, 83, 86, 87, 88, 89, 88, 90, 91, 92],
+        scorecard: [
+          { unit: "Enterprise Cloud", lead: "S. Jenkins", actual: 480, target: 450, status: "Exceeding" },
+          { unit: "Managed Security", lead: "A. Patel", actual: 340, target: 330, status: "On Track" },
+          { unit: "IoT & Connectivity", lead: "M. O'Connor", actual: 290, target: 280, status: "On Track" },
+          { unit: "Digital Advisory", lead: "E. Chen", actual: 210, target: 240, status: "At Risk" }
+        ]
+      },
+      north: {
+        kpis: { revenue: "£1.05M", revDelta: "+12.0%", users: "4,100", userDelta: "+6.8%", sla: "95.5%", slaDelta: "+1.5%", churn: "2.3%", churnDelta: "-0.3%" },
+        months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        actualRevenue: [73, 82, 87, 86, 92, 97, 93, 97, 100, 105, 108, 113],
+        targetRevenue: [75, 80, 85, 85, 89, 93, 93, 97, 101, 104, 107, 110],
+        segments: [36, 30, 22, 12],
+        regionalQtr: [242, 275, 290, 326],
+        csat: [81, 82, 83, 84, 85, 86, 87, 89, 89, 90, 91, 93],
+        scorecard: [
+          { unit: "Enterprise Cloud", lead: "S. Jenkins", actual: 350, target: 330, status: "Exceeding" },
+          { unit: "Managed Security", lead: "A. Patel", actual: 260, target: 260, status: "On Track" },
+          { unit: "IoT & Connectivity", lead: "M. O'Connor", actual: 230, target: 220, status: "On Track" },
+          { unit: "Digital Advisory", lead: "E. Chen", actual: 210, target: 230, status: "At Risk" }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 2. CHART INITIALIZATION
+    // ==========================================
+    let charts = {};
+
+    function getThemeColors() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      return {
+        text: isDark ? "#94a3b8" : "#64748b",
+        grid: isDark ? "#334155" : "#e2e8f0",
+        primary: "#2563eb",
+        primaryFill: isDark ? "rgba(59, 130, 246, 0.2)" : "rgba(37, 99, 235, 0.12)",
+        secondary: "#94a3b8",
+        palette: ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b"]
+      };
+    }
+
+    function initCharts() {
+      const colors = getThemeColors();
+      Chart.defaults.color = colors.text;
+      Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      // 1. Revenue Line/Area Chart
+      charts.revenue = new Chart(document.getElementById("revenueChart"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Actual Revenue (£K)",
+              data: [],
+              borderColor: colors.primary,
+              backgroundColor: colors.primaryFill,
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 3
+            },
+            {
+              label: "Target (£K)",
+              data: [],
+              borderColor: colors.secondary,
+              borderDash: [5, 5],
+              fill: false,
+              tension: 0.35,
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "top" } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: colors.grid }, beginAtZero: false }
+          }
+        }
+      });
+
+      // 2. Segment Doughnut Chart
+      charts.segment = new Chart(document.getElementById("segmentChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Cloud Services", "Cybersecurity", "IoT Solutions", "Consulting"],
+          datasets: [{
+            data: [],
+            backgroundColor: colors.palette,
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "68%",
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      // 3. Regional Bar Chart
+      charts.regional = new Chart(document.getElementById("regionalChart"), {
+        type: "bar",
+        data: {
+          labels: ["Q1", "Q2", "Q3", "Q4"],
+          datasets: [{
+            label: "Quarterly Output (£K)",
+            data: [],
+            backgroundColor: "#0ea5e9",
+            borderRadius: 6,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: colors.grid }, beginAtZero: true }
+          }
+        }
+      });
+
+      // 4. CSAT Trend Line Chart
+      charts.csat = new Chart(document.getElementById("csatChart"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [{
+            label: "CSAT Score",
+            data: [],
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.12)",
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: colors.grid }, min: 70, max: 100 }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 3. UPDATE DASHBOARD ON FILTER CHANGE
+    // ==========================================
+    function updateDashboard() {
+      const region = document.getElementById("regionFilter").value;
+      const period = document.getElementById("periodFilter").value;
+      const data = dashboardData[region];
+
+      // Slice months based on period filter
+      let startIdx = 0, endIdx = 12;
+      if (period === "h1") { startIdx = 0; endIdx = 6; }
+      if (period === "h2") { startIdx = 6; endIdx = 12; }
+
+      const sliceFactor = period === "fy26" ? 1 : 0.5;
+
+      // Update KPI Cards
+      document.getElementById("kpiRevenue").textContent = data.kpis.revenue;
+      document.getElementById("kpiRevenueDelta").textContent = data.kpis.revDelta;
+      document.getElementById("kpiUsers").textContent = data.kpis.users;
+      document.getElementById("kpiUsersDelta").textContent = data.kpis.userDelta;
+      document.getElementById("kpiSla").textContent = data.kpis.sla;
+      document.getElementById("kpiSlaDelta").textContent = data.kpis.slaDelta;
+      document.getElementById("kpiChurn").textContent = data.kpis.churn;
+      document.getElementById("kpiChurnDelta").textContent = data.kpis.churnDelta;
+
+      // Update Revenue Chart
+      charts.revenue.data.labels = data.months.slice(startIdx, endIdx);
+      charts.revenue.data.datasets[0].data = data.actualRevenue.slice(startIdx, endIdx);
+      charts.revenue.data.datasets[1].data = data.targetRevenue.slice(startIdx, endIdx);
+      charts.revenue.update();
+
+      // Update Segment Chart
+      charts.segment.data.datasets[0].data = data.segments;
+      charts.segment.update();
+
+      // Update Regional Bar Chart
+      charts.regional.data.datasets[0].data = data.regionalQtr;
+      charts.regional.update();
+
+      // Update CSAT Chart
+      charts.csat.data.labels = data.months.slice(startIdx, endIdx);
+      charts.csat.data.datasets[0].data = data.csat.slice(startIdx, endIdx);
+      charts.csat.update();
+
+      // Update Scorecard Table
+      const tbody = document.getElementById("scorecardBody");
+      tbody.innerHTML = "";
+      data.scorecard.forEach(row => {
+        const adjActual = Math.round(row.actual * sliceFactor);
+        const adjTarget = Math.round(row.target * sliceFactor);
+        const pct = Math.min(100, Math.round((adjActual / adjTarget) * 100));
+        const badgeClass = row.status === "At Risk" ? "down" : "up";
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${row.unit}</strong></td>
+            <td>${row.lead}</td>
+            <td>£${adjActual.toLocaleString()}K</td>
+            <td>£${adjTarget.toLocaleString()}K</td>
+            <td style="width: 180px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <span>${pct}%</span>
+              </div>
+            </td>
+            <td><span class="badge ${badgeClass}">${row.status}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    // ==========================================
+    // 4. THEME TOGGLE & CSV EXPORT
+    // ==========================================
+    document.getElementById("themeToggleBtn").addEventListener("click", (e) => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      e.target.textContent = isDark ? "Dark Mode" : "Light Mode";
+
+      const colors = getThemeColors();
+      Chart.defaults.color = colors.text;
+      Object.values(charts).forEach(chart => {
+        if (chart.options.scales?.y) chart.options.scales.y.grid.color = colors.grid;
+        chart.update();
+      });
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const region = document.getElementById("regionFilter").value;
+      const data = dashboardData[region];
+      let csv = "Month,Actual Revenue (£K),Target Revenue (£K),CSAT Score\n";
+      data.months.forEach((m, i) => {
+        csv += `${m},${data.actualRevenue[i]},${data.targetRevenue[i]},${data.csat[i]}\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kpi_dashboard_${region}_2026.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("regionFilter").addEventListener("change", updateDashboard);
+    document.getElementById("periodFilter").addEventListener("change", updateDashboard);
+
+    // Boot
+    initCharts();
+    updateDashboard();
+  </script>
+</body>
+</html>
