@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ECohort2_Group A Dashboard</title>
+  <title>GroupA_Dashboard</title>
   <!-- Chart.js v4.6.2 (Latest UMD Build via jsDelivr) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
   <style>
@@ -71,8 +71,21 @@
       box-shadow: var(--shadow);
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-logo {
+      height: 42px;
+      width: auto;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
     .brand h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -82,6 +95,38 @@
       color: var(--text-secondary);
     }
 
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 0.4rem;
+      background-color: var(--bg-body);
+      padding: 0.3rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.45rem 1rem;
+      border-radius: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -89,7 +134,7 @@
       gap: 0.75rem;
     }
 
-    select, button {
+    select, button, input[type="text"] {
       background-color: var(--bg-body);
       color: var(--text-primary);
       border: 1px solid var(--border-color);
@@ -97,12 +142,16 @@
       border-radius: 0.5rem;
       font-size: 0.85rem;
       font-weight: 500;
-      cursor: pointer;
       transition: all 0.2s;
     }
 
-    select:hover, button:hover {
+    select, button {
+      cursor: pointer;
+    }
+
+    select:hover, button:hover, input[type="text"]:focus {
       border-color: var(--accent);
+      outline: none;
     }
 
     button.primary {
@@ -120,9 +169,16 @@
       max-width: 1440px;
       margin: 0 auto;
       padding: 1.5rem 2rem 3rem;
-      display: flex;
+    }
+
+    .tab-panel {
+      display: none;
       flex-direction: column;
       gap: 1.5rem;
+    }
+
+    .tab-panel.active {
+      display: flex;
     }
 
     /* KPI Cards Grid */
@@ -224,7 +280,7 @@
       width: 100%;
     }
 
-    /* Data Table */
+    /* Data Table & CSV Viewer */
     .table-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -236,9 +292,51 @@
 
     .table-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 1rem;
       margin-bottom: 1rem;
+    }
+
+    .csv-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background-color: var(--bg-body);
+      border: 1px dashed var(--border-color);
+      border-radius: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .file-label:hover {
+      opacity: 0.9;
+    }
+
+    #csvFileInput {
+      display: none;
+    }
+
+    .csv-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-left: auto;
     }
 
     table {
@@ -251,6 +349,7 @@
     th, td {
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
     }
 
     th {
@@ -259,6 +358,11 @@
       text-transform: uppercase;
       font-size: 0.75rem;
       letter-spacing: 0.04em;
+      background-color: var(--bg-body);
+    }
+
+    tr:hover td {
+      background-color: var(--accent-soft);
     }
 
     tr:last-child td {
@@ -290,9 +394,23 @@
 
   <header>
     <div class="brand">
-      <h1>Executive Performance & KPI Dashboard</h1>
-      <p>Operational Metrics, Regional Distribution & SLA Compliance</p>
+      <!-- Replace SVG with <img src="logo.png" alt="Logo" class="brand-logo" /> if using an image file -->
+      <svg class="brand-logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="8" fill="#2563eb"/>
+        <path d="M11 26V18M17 26V13M23 26V20M29 26V11" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Executive Performance & KPI Dashboard</h1>
+        <p>Operational Metrics, Regional Distribution & SLA Compliance</p>
+      </div>
     </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="dashboardTab" role="tab" aria-selected="true">Dashboard Overview</button>
+      <button class="tab-btn" data-tab="csvTab" role="tab" aria-selected="false">CSV Data Table</button>
+    </nav>
+
     <div class="controls">
       <select id="regionFilter" aria-label="Filter by Region">
         <option value="all">All Regions</option>
@@ -311,115 +429,159 @@
   </header>
 
   <main>
-    <!-- KPI Summary Row -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-header"><span>Total Revenue</span><span>GBP</span></div>
-        <div class="kpi-value" id="kpiRevenue">£4.82M</div>
-        <div class="kpi-footer">
-          <span class="badge up" id="kpiRevenueDelta">+14.2%</span>
-          <span style="color: var(--text-secondary)">vs. target</span>
+    <!-- ==========================================
+         TAB 1: EXECUTIVE DASHBOARD
+         ========================================== -->
+    <div id="dashboardTab" class="tab-panel active">
+      <!-- KPI Summary Row -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header"><span>Total Revenue</span><span>GBP</span></div>
+          <div class="kpi-value" id="kpiRevenue">£4.82M</div>
+          <div class="kpi-footer">
+            <span class="badge up" id="kpiRevenueDelta">+14.2%</span>
+            <span style="color: var(--text-secondary)">vs. target</span>
+          </div>
         </div>
-      </div>
 
-      <div class="kpi-card">
-        <div class="kpi-header"><span>Active Accounts</span><span>Users</span></div>
-        <div class="kpi-value" id="kpiUsers">18,450</div>
-        <div class="kpi-footer">
-          <span class="badge up" id="kpiUsersDelta">+8.7%</span>
-          <span style="color: var(--text-secondary)">YoY growth</span>
+        <div class="kpi-card">
+          <div class="kpi-header"><span>Active Accounts</span><span>Users</span></div>
+          <div class="kpi-value" id="kpiUsers">18,450</div>
+          <div class="kpi-footer">
+            <span class="badge up" id="kpiUsersDelta">+8.7%</span>
+            <span style="color: var(--text-secondary)">YoY growth</span>
+          </div>
         </div>
-      </div>
 
-      <div class="kpi-card">
-        <div class="kpi-header"><span>SLA Resolution Rate</span><span>%</span></div>
-        <div class="kpi-value" id="kpiSla">96.4%</div>
-        <div class="kpi-footer">
-          <span class="badge up" id="kpiSlaDelta">+1.8%</span>
-          <span style="color: var(--text-secondary)">above 94.0% threshold</span>
+        <div class="kpi-card">
+          <div class="kpi-header"><span>SLA Resolution Rate</span><span>%</span></div>
+          <div class="kpi-value" id="kpiSla">96.4%</div>
+          <div class="kpi-footer">
+            <span class="badge up" id="kpiSlaDelta">+1.8%</span>
+            <span style="color: var(--text-secondary)">above 94.0% threshold</span>
+          </div>
         </div>
-      </div>
 
-      <div class="kpi-card">
-        <div class="kpi-header"><span>Churn Rate</span><span>%</span></div>
-        <div class="kpi-value" id="kpiChurn">1.9%</div>
-        <div class="kpi-footer">
-          <span class="badge down" id="kpiChurnDelta">-0.4%</span>
-          <span style="color: var(--text-secondary)">lower is better</span>
+        <div class="kpi-card">
+          <div class="kpi-header"><span>Churn Rate</span><span>%</span></div>
+          <div class="kpi-value" id="kpiChurn">1.9%</div>
+          <div class="kpi-footer">
+            <span class="badge down" id="kpiChurnDelta">-0.4%</span>
+            <span style="color: var(--text-secondary)">lower is better</span>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Primary Charts Row -->
-    <section class="charts-grid-main">
-      <div class="chart-card">
-        <div>
-          <h2>Monthly Revenue vs. Target (£K)</h2>
-          <p class="chart-subtitle">Actual performance compared against quarterly forecast</p>
+      <!-- Primary Charts Row -->
+      <section class="charts-grid-main">
+        <div class="chart-card">
+          <div>
+            <h2>Monthly Revenue vs. Target (£K)</h2>
+            <p class="chart-subtitle">Actual performance compared against quarterly forecast</p>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="revenueChart"></canvas>
+          </div>
         </div>
-        <div class="canvas-wrapper">
-          <canvas id="revenueChart"></canvas>
-        </div>
-      </div>
 
-      <div class="chart-card">
-        <div>
-          <h2>Revenue Share by Segment</h2>
-          <p class="chart-subtitle">Distribution across core service lines</p>
+        <div class="chart-card">
+          <div>
+            <h2>Revenue Share by Segment</h2>
+            <p class="chart-subtitle">Distribution across core service lines</p>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="segmentChart"></canvas>
+          </div>
         </div>
-        <div class="canvas-wrapper">
-          <canvas id="segmentChart"></canvas>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Secondary Charts Row -->
-    <section class="charts-grid-sub">
-      <div class="chart-card">
-        <div>
-          <h2>Regional Performance Breakdown</h2>
-          <p class="chart-subtitle">Quarterly output by operating hub (£K)</p>
+      <!-- Secondary Charts Row -->
+      <section class="charts-grid-sub">
+        <div class="chart-card">
+          <div>
+            <h2>Regional Performance Breakdown</h2>
+            <p class="chart-subtitle">Quarterly output by operating hub (£K)</p>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="regionalChart"></canvas>
+          </div>
         </div>
-        <div class="canvas-wrapper">
-          <canvas id="regionalChart"></canvas>
-        </div>
-      </div>
 
-      <div class="chart-card">
-        <div>
-          <h2>Net Promoter Score (NPS) & CSAT Trend</h2>
-          <p class="chart-subtitle">Customer satisfaction index (0–100 scale)</p>
+        <div class="chart-card">
+          <div>
+            <h2>Net Promoter Score (NPS) & CSAT Trend</h2>
+            <p class="chart-subtitle">Customer satisfaction index (0–100 scale)</p>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="csatChart"></canvas>
+          </div>
         </div>
-        <div class="canvas-wrapper">
-          <canvas id="csatChart"></canvas>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Breakdown Table -->
-    <section class="table-card">
-      <div class="table-header">
-        <h2>Departmental KPI Scorecard</h2>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Department / Unit</th>
-            <th>Lead</th>
-            <th>Actual (£K)</th>
-            <th>Target (£K)</th>
-            <th>Attainment</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="scorecardBody"></tbody>
-      </table>
-    </section>
+      <!-- Breakdown Table -->
+      <section class="table-card">
+        <div class="table-header">
+          <h2>Departmental KPI Scorecard</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Department / Unit</th>
+              <th>Lead</th>
+              <th>Actual (£K)</th>
+              <th>Target (£K)</th>
+              <th>Attainment</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="scorecardBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ==========================================
+         TAB 2: CSV DATA TABLE SELECTOR & VIEWER
+         ========================================== -->
+    <div id="csvTab" class="tab-panel">
+      <section class="table-card">
+        <div class="table-header">
+          <div>
+            <h2>CSV Table Explorer</h2>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Select a local CSV file from your computer or inspect the active dashboard dataset</p>
+          </div>
+        </div>
+
+        <div class="csv-toolbar">
+          <label for="csvFileInput" class="file-label">
+            <span>Select CSV File...</span>
+          </label>
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" />
+
+          <select id="presetCsvSelect" aria-label="Select Built-in Dataset">
+            <option value="current">Active Region Monthly Data (Built-in)</option>
+            <option value="all_regions">All Regions Consolidated Summary</option>
+          </select>
+
+          <input type="text" id="csvSearchInput" placeholder="Search rows..." style="min-width: 220px;" />
+
+          <button id="downloadCurrentTableBtn">Download Displayed CSV</button>
+
+          <span class="csv-meta" id="csvMetaInfo">Showing built-in dataset (12 rows)</span>
+        </div>
+
+        <div style="overflow-x: auto; max-height: 600px;">
+          <table id="csvViewerTable">
+            <thead id="csvViewerHead"></thead>
+            <tbody id="csvViewerBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
     // ==========================================
-    // 1. DATASET (Replace with your own data/JSON)
+    // 1. DATASET
     // ==========================================
     const dashboardData = {
       all: {
@@ -485,7 +647,24 @@
     };
 
     // ==========================================
-    // 2. CHART INITIALIZATION
+    // 2. TAB SWITCHING LOGIC
+    // ==========================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ==========================================
+    // 3. CHART INITIALIZATION & DASHBOARD UPDATE
     // ==========================================
     let charts = {};
 
@@ -506,7 +685,6 @@
       Chart.defaults.color = colors.text;
       Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-      // 1. Revenue Line/Area Chart
       charts.revenue = new Chart(document.getElementById("revenueChart"), {
         type: "line",
         data: {
@@ -546,7 +724,6 @@
         }
       });
 
-      // 2. Segment Doughnut Chart
       charts.segment = new Chart(document.getElementById("segmentChart"), {
         type: "doughnut",
         data: {
@@ -566,7 +743,6 @@
         }
       });
 
-      // 3. Regional Bar Chart
       charts.regional = new Chart(document.getElementById("regionalChart"), {
         type: "bar",
         data: {
@@ -590,7 +766,6 @@
         }
       });
 
-      // 4. CSAT Trend Line Chart
       charts.csat = new Chart(document.getElementById("csatChart"), {
         type: "line",
         data: {
@@ -617,22 +792,17 @@
       });
     }
 
-    // ==========================================
-    // 3. UPDATE DASHBOARD ON FILTER CHANGE
-    // ==========================================
     function updateDashboard() {
       const region = document.getElementById("regionFilter").value;
       const period = document.getElementById("periodFilter").value;
       const data = dashboardData[region];
 
-      // Slice months based on period filter
       let startIdx = 0, endIdx = 12;
       if (period === "h1") { startIdx = 0; endIdx = 6; }
       if (period === "h2") { startIdx = 6; endIdx = 12; }
 
       const sliceFactor = period === "fy26" ? 1 : 0.5;
 
-      // Update KPI Cards
       document.getElementById("kpiRevenue").textContent = data.kpis.revenue;
       document.getElementById("kpiRevenueDelta").textContent = data.kpis.revDelta;
       document.getElementById("kpiUsers").textContent = data.kpis.users;
@@ -642,26 +812,21 @@
       document.getElementById("kpiChurn").textContent = data.kpis.churn;
       document.getElementById("kpiChurnDelta").textContent = data.kpis.churnDelta;
 
-      // Update Revenue Chart
       charts.revenue.data.labels = data.months.slice(startIdx, endIdx);
       charts.revenue.data.datasets[0].data = data.actualRevenue.slice(startIdx, endIdx);
       charts.revenue.data.datasets[1].data = data.targetRevenue.slice(startIdx, endIdx);
       charts.revenue.update();
 
-      // Update Segment Chart
       charts.segment.data.datasets[0].data = data.segments;
       charts.segment.update();
 
-      // Update Regional Bar Chart
       charts.regional.data.datasets[0].data = data.regionalQtr;
       charts.regional.update();
 
-      // Update CSAT Chart
       charts.csat.data.labels = data.months.slice(startIdx, endIdx);
       charts.csat.data.datasets[0].data = data.csat.slice(startIdx, endIdx);
       charts.csat.update();
 
-      // Update Scorecard Table
       const tbody = document.getElementById("scorecardBody");
       tbody.innerHTML = "";
       data.scorecard.forEach(row => {
@@ -686,10 +851,154 @@
           </tr>
         `;
       });
+
+      // Refresh built-in CSV table if no custom file is currently loaded
+      if (!customCsvState.isCustomFile) {
+        loadPresetCsvTable();
+      }
     }
 
     // ==========================================
-    // 4. THEME TOGGLE & CSV EXPORT
+    // 4. CSV TABLE EXPLORER LOGIC
+    // ==========================================
+    let customCsvState = {
+      headers: [],
+      rows: [],
+      fileName: "built_in_dataset.csv",
+      isCustomFile: false
+    };
+
+    // RFC-compliant CSV parser (handles quoted fields containing commas)
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      return lines.map(line => {
+        const result = [];
+        let current = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            inQuotes = !inQuotes;
+          } else if (char === "," && !inQuotes) {
+            result.push(current.trim());
+            current = "";
+          } else {
+            current += char;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      });
+    }
+
+    function renderCsvTable() {
+      const query = document.getElementById("csvSearchInput").value.toLowerCase();
+      const thead = document.getElementById("csvViewerHead");
+      const tbody = document.getElementById("csvViewerBody");
+
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      if (customCsvState.headers.length === 0) return;
+
+      // Render Headers
+      const trHead = document.createElement("tr");
+      customCsvState.headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+
+      // Filter & Render Rows
+      const filteredRows = customCsvState.rows.filter(row =>
+        row.some(cell => String(cell).toLowerCase().includes(query))
+      );
+
+      filteredRows.forEach(row => {
+        const tr = document.createElement("tr");
+        customCsvState.headers.forEach((_, idx) => {
+          const td = document.createElement("td");
+          td.textContent = row[idx] !== undefined ? row[idx] : "";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("csvMetaInfo").textContent =
+        `File: ${customCsvState.fileName} | Showing ${filteredRows.length} of ${customCsvState.rows.length} rows`;
+    }
+
+    function loadPresetCsvTable() {
+      const preset = document.getElementById("presetCsvSelect").value;
+      const region = document.getElementById("regionFilter").value;
+      customCsvState.isCustomFile = false;
+
+      if (preset === "current") {
+        const d = dashboardData[region];
+        customCsvState.fileName = `kpi_${region}_monthly_2026.csv`;
+        customCsvState.headers = ["Month", "Region", "Actual Revenue (£K)", "Target Revenue (£K)", "Variance (£K)", "CSAT Score"];
+        customCsvState.rows = d.months.map((m, i) => [
+          m,
+          region.toUpperCase(),
+          d.actualRevenue[i],
+          d.targetRevenue[i],
+          (d.actualRevenue[i] - d.targetRevenue[i]).toFixed(0),
+          d.csat[i]
+        ]);
+      } else {
+        customCsvState.fileName = "all_regions_consolidated_2026.csv";
+        customCsvState.headers = ["Region", "Total Revenue", "Active Users", "SLA Rate", "Churn Rate"];
+        customCsvState.rows = Object.entries(dashboardData).map(([key, val]) => [
+          key.toUpperCase(),
+          val.kpis.revenue,
+          val.kpis.users,
+          val.kpis.sla,
+          val.kpis.churn
+        ]);
+      }
+      renderCsvTable();
+    }
+
+    // Handle local CSV file selection
+    document.getElementById("csvFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const parsed = parseCSV(event.target.result);
+        if (parsed.length > 0) {
+          customCsvState.headers = parsed[0];
+          customCsvState.rows = parsed.slice(1);
+          customCsvState.fileName = file.name;
+          customCsvState.isCustomFile = true;
+          renderCsvTable();
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("presetCsvSelect").addEventListener("change", loadPresetCsvTable);
+    document.getElementById("csvSearchInput").addEventListener("input", renderCsvTable);
+
+    document.getElementById("downloadCurrentTableBtn").addEventListener("click", () => {
+      if (customCsvState.headers.length === 0) return;
+      const allLines = [customCsvState.headers, ...customCsvState.rows]
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([allLines], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = customCsvState.fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ==========================================
+    // 5. THEME TOGGLE & HEADER EXPORT
     // ==========================================
     document.getElementById("themeToggleBtn").addEventListener("click", (e) => {
       const html = document.documentElement;
